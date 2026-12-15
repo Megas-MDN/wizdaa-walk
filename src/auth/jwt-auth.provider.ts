@@ -18,9 +18,14 @@ export class JwtAuthProvider extends JwtBearerProvider<AuthUser> {
     registry.registerProvider(this);
   }
 
-  // Runs on every request, so a changed role or a deleted user takes effect at
-  // once. The token carries only the user id.
-  protected async validate({ sub }: JwtClaims): Promise<AuthUser | null> {
-    return isUUID(sub) ? findAuthUser(this.prisma, sub as string) : null;
+  // Runs on every request, so a changed role, a deleted user or a sign-out takes
+  // effect at once. The token carries only the user id.
+  protected async validate({ sub, jti }: JwtClaims): Promise<AuthUser | null> {
+    if (!sub || !isUUID(sub) || !jti) return null;
+    const [user, revoked] = await Promise.all([
+      findAuthUser(this.prisma, sub),
+      this.prisma.db.orm.public.RevokedToken.first({ id: jti }),
+    ]);
+    return revoked ? null : user;
   }
 }

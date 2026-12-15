@@ -1,5 +1,9 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
-import { PasswordHasher, TokenService } from '@nestjs/authentication';
+import {
+  type JwtClaims,
+  PasswordHasher,
+  TokenService,
+} from '@nestjs/authentication';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { AuthUser } from './auth-user.js';
 import type {
@@ -66,7 +70,19 @@ export class AuthService {
     }
 
     const { accessToken, expiresIn } = await this.tokens.issue(id);
-    return { accessToken, expiresIn };
+    return { accessToken, expiresIn, expiresAt: expiryOf(accessToken) };
+  }
+
+  /** Revokes one token, named by its verified claims, until it expires. */
+  async signOut({ jti, exp }: JwtClaims): Promise<void> {
+    const revoked = this.prisma.db.orm.public.RevokedToken;
+    const expiresAt = new Date(exp! * 1000);
+    // An upsert, so that two sign-outs at once both succeed.
+    await revoked.upsert({
+      create: { id: jti!, expiresAt },
+      update: { expiresAt },
+    });
+    await revoked.where((t) => t.expiresAt.lt(new Date())).deleteAll();
   }
 
   async me({ id, organizationId }: AuthUser): Promise<MeDto> {
@@ -81,4 +97,11 @@ export class AuthService {
     if (!me?.organization) throw new UnauthorizedException();
     return { ...me, organization: me.organization };
   }
+}
+
+/** Read from the token itself, so it's exactly when the API stops accepting it. */
+function expiryOf(accessToken: string): Date {
+  const payload = Buffer.from(accessToken.split('.')[1], 'base64url');
+  const { exp } = JSON.parse(payload.toString()) as { exp: number };
+  return new Date(exp * 1000);
 }

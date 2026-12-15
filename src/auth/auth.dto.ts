@@ -62,6 +62,13 @@ export class AccessTokenDto {
     description: 'Seconds until the token expires',
   })
   expiresIn: number;
+
+  @ApiProperty({
+    type: String,
+    format: 'date-time',
+    description: 'When the token expires',
+  })
+  expiresAt: Date;
 }
 
 export class OrganizationSummaryDto extends OmitType(OrganizationDto, [

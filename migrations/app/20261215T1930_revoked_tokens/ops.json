@@ -1,0 +1,99 @@
+[
+  {
+    "id": "table.RevokedToken",
+    "label": "Create table \"RevokedToken\"",
+    "summary": "Creates table \"RevokedToken\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "RevokedToken"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"RevokedToken\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"RevokedToken\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"RevokedToken\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"RevokedToken\"",
+        "sql": "CREATE TABLE \"public\".\"RevokedToken\" (\n  \"expiresAt\" timestamptz(3) NOT NULL,\n  \"id\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"RevokedToken\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"RevokedToken\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"RevokedToken\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "index.RevokedToken.RevokedToken_expiresAt_idx_6b6b8c10",
+    "label": "Create index \"RevokedToken_expiresAt_idx_6b6b8c10\" on \"RevokedToken\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "RevokedToken_expiresAt_idx_6b6b8c10",
+        "table": "RevokedToken"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"RevokedToken_expiresAt_idx_6b6b8c10\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"RevokedToken_expiresAt_idx_6b6b8c10\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"RevokedToken_expiresAt_idx_6b6b8c10\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"RevokedToken_expiresAt_idx_6b6b8c10\"",
+        "sql": "CREATE INDEX \"RevokedToken_expiresAt_idx_6b6b8c10\" ON \"public\".\"RevokedToken\" (\"expiresAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"RevokedToken_expiresAt_idx_6b6b8c10\" exists on \"RevokedToken\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"RevokedToken_expiresAt_idx_6b6b8c10\"",
+          "i",
+          "I",
+          "\"public\".\"RevokedToken\"",
+          "btree",
+          "[\"expiresAt\"]"
+        ]
+      }
+    ]
+  }
+]

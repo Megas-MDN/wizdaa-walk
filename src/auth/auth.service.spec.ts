@@ -6,6 +6,8 @@ import { AuthService } from './auth.service.js';
 describe('AuthService', () => {
   const password = 'correct horse battery';
   const passwords = new PasswordHasher({ logN: 10 });
+  const exp = 1_800_000_000;
+  const accessToken = `h.${Buffer.from(JSON.stringify({ exp })).toString('base64url')}.s`;
 
   function collection() {
     const methods = {
@@ -15,6 +17,8 @@ describe('AuthService', () => {
       first: vi.fn(),
       create: vi.fn(),
       update: vi.fn(),
+      upsert: vi.fn(),
+      deleteAll: vi.fn(),
     };
     return methods;
   }
@@ -22,10 +26,11 @@ describe('AuthService', () => {
   function setup() {
     const User = collection();
     const Organization = collection();
-    const orm = { public: { User, Organization } };
+    const RevokedToken = collection();
+    const orm = { public: { User, Organization, RevokedToken } };
     const transaction = vi.fn((run: (tx: object) => unknown) => run({ orm }));
     const issue = vi.fn().mockResolvedValue({
-      accessToken: 'token',
+      accessToken,
       expiresIn: 3600,
       internal: 'x',
     });
@@ -34,7 +39,7 @@ describe('AuthService', () => {
       passwords,
       { issue } as unknown as TokenService,
     );
-    return { service, User, Organization, transaction, issue };
+    return { service, User, Organization, RevokedToken, transaction, issue };
   }
 
   afterEach(() => vi.restoreAllMocks());
@@ -88,8 +93,9 @@ describe('AuthService', () => {
       User.first.mockResolvedValue({ id: 'user', passwordHash });
 
       await expect(service.signIn({ email, password })).resolves.toEqual({
-        accessToken: 'token',
+        accessToken,
         expiresIn: 3600,
+        expiresAt: new Date(exp * 1000),
       });
       expect(issue).toHaveBeenCalledWith('user');
       expect(User.update).not.toHaveBeenCalled();
@@ -135,6 +141,21 @@ describe('AuthService', () => {
       const [{ passwordHash }] = User.update.mock.calls[0];
       expect(passwords.needsRehash(passwordHash)).toBe(false);
       expect(await passwords.verify(password, passwordHash)).toBe(true);
+    });
+  });
+
+  describe('signOut', () => {
+    it('revokes the token until it expires and clears expired ones', async () => {
+      const { service, RevokedToken } = setup();
+
+      await service.signOut({ jti: 'token-id', exp });
+
+      const expiresAt = new Date(exp * 1000);
+      expect(RevokedToken.upsert).toHaveBeenCalledWith({
+        create: { id: 'token-id', expiresAt },
+        update: { expiresAt },
+      });
+      expect(RevokedToken.deleteAll).toHaveBeenCalled();
     });
   });
 

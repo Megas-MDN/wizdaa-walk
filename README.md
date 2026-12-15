@@ -24,6 +24,7 @@ The interactive documentation is at <http://localhost:3000/docs>. Sign up, sign 
 | --- | --- |
 | `POST /auth/sign-up`: create an organization and its first admin | Public |
 | `POST /auth/sign-in`: get an access token, valid for one hour | Public |
+| `POST /auth/sign-out`: revoke the token in use | Any user |
 | `GET /me` | Any user |
 | `POST /users` | ADMIN |
 | `GET /users` | Any user |
@@ -52,7 +53,7 @@ Lists take `limit` (20 by default, 100 at most) and `cursor`, and return `{ item
 - The organization comes from the signed-in user, never from the request.
 - Every query filters by it. Another organization's data answers 404, as if it didn't exist.
 - Foreign keys on tasks include the organization, so PostgreSQL itself refuses a task that links two of them.
-- The user is reloaded on every request: a role change applies to tokens already issued.
+- The user is reloaded on every request: a role change or a sign-out applies to tokens already issued.
 - A route that declares no permission answers 403.
 
 ## Errors
@@ -89,5 +90,5 @@ npx prisma db migrate
 ## Before production
 
 - Rate limits are counted in memory, per instance and per IP. Use shared storage with several instances, and set Express's `trust proxy` behind a load balancer.
-- There are no refresh tokens: users sign in again after an hour.
+- There are no refresh tokens: users sign in again after an hour. Sign-out revokes one token, not the user's other sign-ins.
 - To send traces and errors to [NestJS Observe](https://observe.nestjs.com), run `npx @nestjs/observe link`.

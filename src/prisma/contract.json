@@ -12,6 +12,10 @@
       "model": "Project",
       "namespace": "public"
     },
+    "RevokedToken": {
+      "model": "RevokedToken",
+      "namespace": "public"
+    },
     "Task": {
       "model": "Task",
       "namespace": "public"
@@ -241,6 +245,40 @@
               },
               "namespaceId": "public",
               "table": "Project"
+            }
+          },
+          "RevokedToken": {
+            "fields": {
+              "expiresAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "expiresAt": {
+                  "column": "expiresAt"
+                },
+                "id": {
+                  "column": "id"
+                }
+              },
+              "namespaceId": "public",
+              "table": "RevokedToken"
             }
           },
           "Task": {
@@ -700,6 +738,40 @@
                 }
               ]
             },
+            "RevokedToken": {
+              "columns": {
+                "expiresAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [
+                {
+                  "columns": [
+                    "expiresAt"
+                  ],
+                  "name": "RevokedToken_expiresAt_idx_6b6b8c10",
+                  "prefix": "RevokedToken_expiresAt_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "Task": {
               "checks": [
                 {
@@ -1030,7 +1102,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "d673c2c55397f1ebd7fd89962e3b496de5360c2784fd54763cffa5afadb64607"
+    "storageHash": "ae80db9a69b38b14ed2f78965e0a7ef0f41280325f7456f4994f50f030216228"
   },
   "execution": {
     "executionHash": "af781eb7b4233a8ee89ecf569ca307589924e3d3b5f54f8431c918c3d98e851c",

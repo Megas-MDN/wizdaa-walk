@@ -95,7 +95,7 @@ describe('The whole API (e2e)', () => {
     const routes = Object.entries<object>(body.paths).flatMap(([path, item]) =>
       Object.keys(item).map((method) => `${method} ${path}`),
     );
-    expect(routes).toHaveLength(14);
+    expect(routes).toHaveLength(15);
 
     const open: string[] = [];
     for (const route of routes) {

@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'d673c2c55397f1ebd7fd89962e3b496de5360c2784fd54763cffa5afadb64607'>;
+  StorageHashBase<'ae80db9a69b38b14ed2f78965e0a7ef0f41280325f7456f4994f50f030216228'>;
 export type ExecutionHash =
   ExecutionHashBase<'af781eb7b4233a8ee89ecf569ca307589924e3d3b5f54f8431c918c3d98e851c'>;
 export type ProfileHash =
@@ -349,6 +349,11 @@ export namespace Models {
     tasks: public_Task[];
     readonly [RelationKeys]?: 'organization' | 'tasks';
   };
+  export type public_RevokedToken = {
+    expiresAt: FieldOutputTypes['public']['RevokedToken']['expiresAt'];
+    id: FieldOutputTypes['public']['RevokedToken']['id'];
+    readonly [RelationKeys]?: never;
+  };
   export type public_Task = {
     assigneeId: FieldOutputTypes['public']['Task']['assigneeId'];
     createdAt: FieldOutputTypes['public']['Task']['createdAt'];
@@ -384,6 +389,7 @@ export declare const models: {
   public: {
     Organization: Models.public_Organization;
     Project: Models.public_Project;
+    RevokedToken: Models.public_RevokedToken;
     Task: Models.public_Task;
     User: Models.public_User;
   };
@@ -504,6 +510,34 @@ type ContractBase = Omit<
                   };
                 },
               ];
+            };
+            readonly RevokedToken: {
+              columns: {
+                readonly expiresAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'RevokedToken_expiresAt_idx_6b6b8c10';
+                  readonly prefix: 'RevokedToken_expiresAt_idx';
+                  readonly columns: readonly ['expiresAt'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [];
             };
             readonly Task: {
               columns: {
@@ -747,6 +781,10 @@ type ContractBase = Omit<
       readonly model: 'Organization';
     };
     readonly Project: { readonly namespace: 'public' & NamespaceId; readonly model: 'Project' };
+    readonly RevokedToken: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'RevokedToken';
+    };
     readonly Task: { readonly namespace: 'public' & NamespaceId; readonly model: 'Task' };
     readonly User: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
   };
@@ -871,6 +909,31 @@ type ContractBase = Omit<
                 readonly name: { readonly column: 'name' };
                 readonly organizationId: { readonly column: 'organizationId' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
+              };
+            };
+          };
+          readonly RevokedToken: {
+            readonly fields: {
+              readonly expiresAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'RevokedToken';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly expiresAt: { readonly column: 'expiresAt' };
+                readonly id: { readonly column: 'id' };
               };
             };
           };

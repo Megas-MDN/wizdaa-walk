@@ -67,7 +67,11 @@ describe('Auth (e2e)', () => {
     expect(signedIn.body).toEqual({
       accessToken: expect.any(String),
       expiresIn: 3600,
+      expiresAt: expect.any(String),
     });
+    const lifetime = Date.parse(signedIn.body.expiresAt) - Date.now();
+    expect(lifetime).toBeGreaterThan(3_590_000);
+    expect(lifetime).toBeLessThanOrEqual(3_600_000);
 
     const profile = await me()
       .set('authorization', `Bearer ${signedIn.body.accessToken}`)
@@ -142,6 +146,46 @@ describe('Auth (e2e)', () => {
   ])('refuses a sign-in with %s', async (_, override) => {
     const { email, password } = account();
     await signIn({ email, password, ...override }).expect(400);
+  });
+
+  it('signs out one token and leaves the others alone', async () => {
+    const { email, password } = account();
+    await signUp({ ...account(), email, password }).expect(201);
+    const [first, second] = await Promise.all(
+      [1, 2].map(async () => {
+        const { body } = await signIn({ email, password }).expect(200);
+        return `Bearer ${body.accessToken}`;
+      }),
+    );
+    const signOut = (token: string) =>
+      post('/auth/sign-out', {}).set('authorization', token);
+
+    const { body } = await signOut(first).expect(204);
+    expect(body).toEqual({});
+
+    await me().set('authorization', first).expect(401);
+    await signOut(first).expect(401);
+    await me().set('authorization', second).expect(200);
+    await signIn({ email, password }).expect(200);
+  });
+
+  it('forgets revoked tokens once they have expired', async () => {
+    const { email, password } = account();
+    await signUp({ ...account(), email, password }).expect(201);
+    const { body } = await signIn({ email, password }).expect(200);
+    const revoked = app.get(PrismaService).db.orm.public.RevokedToken;
+    const id = randomUUID();
+    await revoked.create({ id, expiresAt: new Date(Date.now() - 1000) });
+
+    await post('/auth/sign-out', {})
+      .set('authorization', `Bearer ${body.accessToken}`)
+      .expect(204);
+
+    expect(await revoked.first({ id })).toBeNull();
+  });
+
+  it('answers 401 on sign-out without a token', async () => {
+    await post('/auth/sign-out', {}).expect(401);
   });
 
   it('answers 401 on /me without a token', async () => {

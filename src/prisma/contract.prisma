@@ -72,3 +72,11 @@ model Task {
   @@index([organizationId, projectId, status])
   @@index([organizationId, assigneeId])
 }
+
+// Access tokens signed out before they expired. Expired ones are no longer needed.
+model RevokedToken {
+  id        String   @id // the token's jti claim
+  expiresAt DateTime
+
+  @@index([expiresAt])
+}
