@@ -28,12 +28,14 @@ The interactive documentation is at <http://localhost:3000/docs>. Sign up, sign 
 | `POST /users` | ADMIN |
 | `GET /users` | Any user |
 | `POST /projects` | ADMIN |
-| `GET /projects`, `GET /projects/:projectId` | Any user |
+| `GET /projects`, `GET /projects/:name` | Any user |
 | `POST /projects/:projectId/tasks` | Any user |
 | `GET /projects/:projectId/tasks?status=&assigneeId=` | Any user |
 | `GET /projects/:projectId/tasks/:taskId` | Any user |
 | `PATCH`, `DELETE /projects/:projectId/tasks/:taskId` | See below |
 | `GET /health` | Public |
+
+A project is read by its exact name, URL-encoded (`/projects/New%20website`). Task routes use the project's `id`.
 
 Lists take `limit` (20 by default, 100 at most) and `cursor`, and return `{ items, nextCursor }`.
 

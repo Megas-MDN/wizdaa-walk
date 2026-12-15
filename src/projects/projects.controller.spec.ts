@@ -19,9 +19,9 @@ describe('ProjectsController', () => {
 
     await expect(controller.create(user, body)).resolves.toBe('created');
     await expect(controller.list(user, query)).resolves.toBe('page');
-    await expect(controller.get(user, 'p1')).resolves.toBe('project');
+    await expect(controller.get(user, 'Website')).resolves.toBe('project');
     expect(service.create).toHaveBeenCalledWith(user, body);
     expect(service.list).toHaveBeenCalledWith(user, query);
-    expect(service.get).toHaveBeenCalledWith(user, 'p1');
+    expect(service.get).toHaveBeenCalledWith(user, 'Website');
   });
 });

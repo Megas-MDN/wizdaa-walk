@@ -38,7 +38,7 @@ describe('Projects (e2e)', () => {
   it('answers 401 without a token', async () => {
     await http().post('/projects').send({ name: 'Website' }).expect(401);
     await http().get('/projects').expect(401);
-    await http().get(`/projects/${tenant.project.id}`).expect(401);
+    await http().get('/projects/Website').expect(401);
   });
 
   describe('POST /projects', () => {
@@ -52,7 +52,7 @@ describe('Projects (e2e)', () => {
         createdAt: expect.any(String),
         updatedAt: expect.any(String),
       });
-      const read = await get(tenant.member, `/${body.id}`).expect(200);
+      const read = await get(tenant.member, `/${input.name}`).expect(200);
       expect(read.body).toEqual(body);
     });
 
@@ -114,19 +114,40 @@ describe('Projects (e2e)', () => {
     });
   });
 
-  describe('GET /projects/:projectId', () => {
-    it("answers the same 404 to another organization's project as to none", async () => {
-      const foreign = await get(tenant.admin, `/${other.project.id}`).expect(
-        404,
-      );
-      const missing = await get(tenant.admin, `/${randomUUID()}`).expect(404);
+  describe('GET /projects/:name', () => {
+    it.each(['New website', 'Q1/Q2 100% done?', 'Café ☕'])(
+      'finds %s by its exact name',
+      async (name) => {
+        const { body } = await create(tenant.admin, { name }).expect(201);
 
+        const path = `/${encodeURIComponent(name)}`;
+        const read = await get(tenant.member, path).expect(200);
+        expect(read.body).toEqual(body);
+      },
+    );
+
+    it("returns the caller's project when two organizations share the name", async () => {
+      // Every tenant has a "Test project".
+      const path = '/Test%20project';
+      const mine = await get(tenant.member, path).expect(200);
+      const theirs = await get(other.member, path).expect(200);
+
+      expect(mine.body.id).toBe(tenant.project.id);
+      expect(theirs.body.id).toBe(other.project.id);
+    });
+
+    it("answers the same 404 to another organization's project as to none", async () => {
+      const name = randomUUID();
+      await create(other.admin, { name }).expect(201);
+
+      const foreign = await get(tenant.admin, `/${name}`).expect(404);
+      const missing = await get(tenant.admin, `/${randomUUID()}`).expect(404);
       expect(foreign.body.message).toBe('Project not found');
       expect(foreign.body).toEqual(missing.body);
     });
 
-    it('answers 400 to a malformed id', async () => {
-      await get(tenant.admin, '/not-a-uuid').expect(400);
+    it('no longer looks projects up by id', async () => {
+      await get(tenant.admin, `/${tenant.project.id}`).expect(404);
     });
   });
 });

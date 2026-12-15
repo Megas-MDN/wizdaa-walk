@@ -41,16 +41,16 @@ describe('ProjectsService', () => {
     expect(collection.limit).toHaveBeenCalledWith(2);
   });
 
-  it("looks a project up within the caller's organization", async () => {
+  it("looks a project up by name within the caller's organization", async () => {
     collection.first.mockResolvedValueOnce({ id: 'p' });
-    await expect(service.get(user, 'p')).resolves.toEqual({ id: 'p' });
+    await expect(service.get(user, 'Website')).resolves.toEqual({ id: 'p' });
     expect(collection.where).toHaveBeenCalledWith({
-      id: 'p',
       organizationId: 'org',
+      name: 'Website',
     });
 
     collection.first.mockResolvedValueOnce(null);
-    await expect(service.get(user, 'p')).rejects.toThrow(
+    await expect(service.get(user, 'Website')).rejects.toThrow(
       new NotFoundException('Project not found'),
     );
   });

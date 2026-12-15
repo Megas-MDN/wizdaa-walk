@@ -1,12 +1,4 @@
-import {
-  Body,
-  Controller,
-  Get,
-  Param,
-  ParseUUIDPipe,
-  Post,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
 import { CurrentUser } from '@nestjs/authentication';
 import { Can } from '@nestjs/authorization';
 import {
@@ -17,6 +9,7 @@ import {
   ApiForbiddenResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
+  ApiParam,
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
@@ -32,7 +25,7 @@ import { ProjectsService } from './projects.service.js';
 
 @ApiTags('projects')
 @ApiBearerAuth()
-@ApiBadRequestResponse({ description: 'Invalid id, or invalid fields' })
+@ApiBadRequestResponse({ description: 'Invalid or unknown fields' })
 @ApiUnauthorizedResponse({ description: 'Missing or invalid token' })
 @Controller('projects')
 export class ProjectsController {
@@ -60,14 +53,15 @@ export class ProjectsController {
     return this.projects.list(user, query);
   }
 
-  @Get(':projectId')
+  @Get(':name')
   @Can.Anyone()
   @ApiOkResponse({ type: ProjectDto })
+  @ApiParam({ name: 'name', description: 'Exact name, case-sensitive' })
   @ApiNotFoundResponse({ description: 'Project not found' })
   get(
     @CurrentUser() user: AuthUser,
-    @Param('projectId', ParseUUIDPipe) projectId: string,
+    @Param('name') name: string,
   ): Promise<ProjectDto> {
-    return this.projects.get(user, projectId);
+    return this.projects.get(user, name);
   }
 }

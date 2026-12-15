@@ -73,7 +73,7 @@ describe('The whole API (e2e)', () => {
 
     // An admin elsewhere, holding every id, finds and changes nothing.
     const stranger = await signUp();
-    await call('get', `/projects/${project.id}`, stranger).expect(404);
+    await call('get', '/projects/Website', stranger).expect(404);
     await call('get', tasks, stranger).expect(404);
     await call('post', tasks, stranger).send({ title: 'x' }).expect(404);
     await call('get', task, stranger).expect(404);

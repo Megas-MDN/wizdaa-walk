@@ -34,9 +34,10 @@ export class ProjectsService {
     return toPage(rows, query.limit);
   }
 
-  async get(user: AuthUser, id: string): Promise<ProjectDto> {
+  /** Names are unique within an organization. */
+  async get(user: AuthUser, name: string): Promise<ProjectDto> {
     const project = await this.projects()
-      .where({ id, organizationId: user.organizationId })
+      .where({ organizationId: user.organizationId, name })
       .first();
     if (!project) throw new NotFoundException('Project not found');
     return project;
