@@ -84,6 +84,7 @@ describe('Projects (e2e)', () => {
       ['a blank name', { name: ' ' }],
       ['a long description', { description: 'x'.repeat(5001) }],
       ['a description that is not text', { description: 1 }],
+      ['a NUL character', { name: 'a\u0000b' }],
       ['an organizationId', { organizationId: randomUUID() }],
     ])('answers 400 to %s', async (_, override) => {
       await create(tenant.admin, { name: 'Valid', ...override }).expect(400);
