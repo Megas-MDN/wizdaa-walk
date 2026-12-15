@@ -1,6 +1,74 @@
 // use prisma-8
 
-model Product {
-  id   Uuid   @id @onCreate(uuid(7))
-  name String
+enum Role {
+  @@type("pg/text@1")
+  ADMIN = "ADMIN"
+  MEMBER = "MEMBER"
+}
+
+enum TaskStatus {
+  @@type("pg/text@1")
+  TODO = "TODO"
+  IN_PROGRESS = "IN_PROGRESS"
+  DONE = "DONE"
+}
+
+model Organization {
+  id        Uuid     @id @onCreate(uuid(7))
+  name      String
+  createdAt DateTime @default(now())
+  users     User[]
+  projects  Project[]
+}
+
+model User {
+  id             Uuid         @id @onCreate(uuid(7))
+  organizationId Uuid
+  email          String       @unique
+  name           String
+  passwordHash   String
+  role           Role         @default(MEMBER)
+  createdAt      DateTime     @default(now())
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  assignedTasks  Task[]       @relation("TaskAssignee")
+  createdTasks   Task[]       @relation("TaskCreator")
+
+  // Target of the composite foreign keys on Task
+  @@unique([organizationId, id])
+}
+
+model Project {
+  id             Uuid         @id @onCreate(uuid(7))
+  organizationId Uuid
+  name           String
+  description    String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @onCreate(now()) @onUpdate(now())
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  tasks          Task[]
+
+  // Target of the composite foreign key on Task
+  @@unique([organizationId, id])
+  @@unique([organizationId, name])
+}
+
+model Task {
+  id             Uuid       @id @onCreate(uuid(7))
+  organizationId Uuid
+  projectId      Uuid
+  title          String
+  description    String?
+  status         TaskStatus @default(TODO)
+  assigneeId     Uuid?
+  createdById    Uuid
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @onCreate(now()) @onUpdate(now())
+
+  // Every key includes organizationId, so PostgreSQL rejects a task that links two organizations.
+  project        Project    @relation(fields: [organizationId, projectId], references: [organizationId, id], onDelete: Restrict)
+  assignee       User?      @relation("TaskAssignee", fields: [organizationId, assigneeId], references: [organizationId, id], onDelete: Restrict)
+  createdBy      User       @relation("TaskCreator", fields: [organizationId, createdById], references: [organizationId, id], onDelete: Restrict)
+
+  @@index([organizationId, projectId, status])
+  @@index([organizationId, assigneeId])
 }
