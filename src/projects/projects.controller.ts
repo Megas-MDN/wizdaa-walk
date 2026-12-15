@@ -9,6 +9,7 @@ import {
   ApiForbiddenResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
+  ApiOperation,
   ApiParam,
   ApiTags,
   ApiUnauthorizedResponse,
@@ -55,8 +56,17 @@ export class ProjectsController {
 
   @Get(':name')
   @Can.Anyone()
+  @ApiOperation({
+    summary: 'Get a project by its name',
+    description:
+      "Names are unique within an organization. Use the project's id for the task routes.",
+  })
+  @ApiParam({
+    name: 'name',
+    description: 'Exact name, case-sensitive',
+    example: 'Website',
+  })
   @ApiOkResponse({ type: ProjectDto })
-  @ApiParam({ name: 'name', description: 'Exact name, case-sensitive' })
   @ApiNotFoundResponse({ description: 'Project not found' })
   get(
     @CurrentUser() user: AuthUser,
