@@ -1,5 +1,6 @@
 import {
   type ArgumentsHost,
+  BadRequestException,
   Catch,
   ConflictException,
   HttpException,
@@ -22,8 +23,15 @@ const RESPONSES: Record<string, () => HttpException> = {
     new UnprocessableEntityException('Assignee is not eligible'),
 };
 
+// PostgreSQL can't store a NUL character in text, though JSON can carry one.
+const INVALID_TEXT = '22021';
+
 export function toHttpException(error: unknown): HttpException | null {
-  if (!SqlQueryError.is(error) || !error.constraint) return null;
+  if (!SqlQueryError.is(error)) return null;
+  if (error.sqlState === INVALID_TEXT) {
+    return new BadRequestException('Text contains an invalid character');
+  }
+  if (!error.constraint) return null;
   return RESPONSES[error.constraint]?.() ?? null;
 }
 

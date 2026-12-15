@@ -13,6 +13,12 @@ describe('toHttpException', () => {
     expect(toHttpException(error)?.getStatus()).toBe(status);
   });
 
+  it('maps text PostgreSQL cannot store to 400', () => {
+    const error = new SqlQueryError('invalid byte', { sqlState: '22021' });
+
+    expect(toHttpException(error)?.getStatus()).toBe(400);
+  });
+
   it('leaves every other error alone', () => {
     expect(toHttpException(new Error('boom'))).toBeNull();
     expect(
