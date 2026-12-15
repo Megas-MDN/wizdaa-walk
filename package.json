@@ -1,10 +1,10 @@
 {
   "name": "wizdaa-walk",
   "version": "0.0.1",
-  "description": "",
+  "description": "https://github.com/Megas-MDN/wizdaa-walk",
   "author": "",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "build": "nest build",
