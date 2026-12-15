@@ -1,0 +1,6 @@
+// use prisma-8
+
+model Product {
+  id   Uuid   @id @onCreate(uuid(7))
+  name String
+}

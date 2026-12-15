@@ -1,0 +1,13 @@
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: wizdaa
+      POSTGRES_PASSWORD: wizdaa
+      POSTGRES_DB: wizdaa
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata18:/var/lib/postgresql
+volumes:
+  pgdata18:
