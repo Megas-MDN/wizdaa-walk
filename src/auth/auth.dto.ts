@@ -2,6 +2,7 @@ import { ApiProperty, OmitType } from '@nestjs/swagger';
 import { IsNotEmpty, IsString, MaxLength } from 'class-validator';
 import { EmailField, NameField, NewPasswordField } from '../common/fields.js';
 import type { Models } from '../prisma/contract.d.js';
+import { UserDto } from '../users/users.dto.js';
 
 export class SignUpDto {
   @NameField()
@@ -40,29 +41,12 @@ export class OrganizationDto {
   createdAt: Models.public_Organization['createdAt'];
 }
 
-export class AccountDto {
-  @ApiProperty({ type: String, format: 'uuid' })
-  id: string;
-
-  @ApiProperty({ type: String, format: 'email' })
-  email: string;
-
-  @ApiProperty({ type: String })
-  name: string;
-
-  @ApiProperty({ enum: ['ADMIN', 'MEMBER'] })
-  role: Models.public_User['role'];
-
-  @ApiProperty({ type: String, format: 'date-time' })
-  createdAt: Models.public_User['createdAt'];
-}
-
 export class SignUpResultDto {
   @ApiProperty({ type: OrganizationDto })
   organization: OrganizationDto;
 
-  @ApiProperty({ type: AccountDto })
-  user: AccountDto;
+  @ApiProperty({ type: UserDto })
+  user: UserDto;
 }
 
 export class AccessTokenDto {
@@ -84,7 +68,7 @@ export class OrganizationSummaryDto extends OmitType(OrganizationDto, [
   'createdAt',
 ]) {}
 
-export class MeDto extends AccountDto {
+export class MeDto extends UserDto {
   @ApiProperty({ type: OrganizationSummaryDto })
   organization: OrganizationSummaryDto;
 }
